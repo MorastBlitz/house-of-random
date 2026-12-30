@@ -79,4 +79,4 @@ Alle sechs Generatoren sind fertig. Was das Plugin nicht kann, steht im [Handbuc
 ## Lizenz
 
 [MIT-Lizenz](LICENSE), © 2026 MorastBlitz. Sie gilt für den Code und die Texte der Generatoren. Erzeugte Ergebnisse darfst du in deiner
-Kampagne frei verwenden. Die Webanwendung hat eine eigene Lizenz. Die Notiz in den Bildschirmfotos ist erfunden.
+Kampagne frei verwenden. Die Notiz in den Bildschirmfotos ist erfunden.

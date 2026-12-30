@@ -18,7 +18,7 @@ import {
 	PLACE_TEMPLATES,
 	PLACE_LOCATION_TYPES,
 } from "../data/places";
-import { fillTemplate, pick } from "../util/random";
+import { fillTemplate, pick, tidyText } from "../util/random";
 
 /** Roll a complete place with layered lore. */
 export function generatePlace(): Place {
@@ -54,11 +54,11 @@ export function generatePlace(): Place {
 	});
 
 	return {
-		description,
-		formerInhabitants,
+		description: tidyText(description),
+		formerInhabitants: tidyText(formerInhabitants),
 		oldRole,
-		newInhabitants,
+		newInhabitants: tidyText(newInhabitants),
 		newRole,
-		adventureHooks,
+		adventureHooks: tidyText(adventureHooks),
 	};
 }

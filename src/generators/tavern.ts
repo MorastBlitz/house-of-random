@@ -14,7 +14,7 @@ import {
 	TAVERN_UNIQUE_WORDS,
 	Template,
 } from "../data/tavern";
-import { capitalize, chance, fixFirstArticle, pick } from "../util/random";
+import { capitalize, chance, fixFirstArticle, pick, tidyText } from "../util/random";
 
 function pickWords(keys: readonly string[], lists: Record<string, readonly string[]>): string[] {
 	return keys.map((key) => {
@@ -62,8 +62,8 @@ export function generateTavern(genre: Genre): Tavern {
 		name: generateBuildingName(genre),
 		district: loc.district,
 		location: loc.text,
-		description,
-		unique,
-		rumor,
+		description: tidyText(description),
+		unique: tidyText(unique),
+		rumor: tidyText(rumor),
 	};
 }

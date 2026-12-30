@@ -18,7 +18,7 @@ import {
 	SHOP_UNIQUE_BUILDING_FEATURES,
 	SHOP_UNIQUE_INTERIOR_FEATURES,
 } from "../data/shop";
-import { chance, fillTemplate, indefiniteArticle, pick } from "../util/random";
+import { chance, fillTemplate, indefiniteArticle, pick, tidyText } from "../util/random";
 
 /** Roll a complete shop for the given name genre. */
 export function generateShop(genre: Genre): Shop {
@@ -69,8 +69,8 @@ export function generateShop(genre: Genre): Shop {
 		location: loc.text,
 		type: selectedShopType,
 		size,
-		buildingDescription,
-		interiorDescription,
-		specialItem,
+		buildingDescription: tidyText(buildingDescription),
+		interiorDescription: tidyText(interiorDescription),
+		specialItem: tidyText(specialItem),
 	};
 }

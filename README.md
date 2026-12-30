@@ -78,4 +78,4 @@ All six generators are finished. The [manual](docs/manual.md#limits) lists what 
 ## License
 
 [MIT License](LICENSE), © 2026 MorastBlitz. This covers the code and the texts of the generators. You may use generated results freely in
-your campaign. The web app has its own license. The note in the screenshots is made up.
+your campaign. The note in the screenshots is made up.

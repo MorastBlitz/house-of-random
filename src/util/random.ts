@@ -93,3 +93,11 @@ export function fixFirstArticle(template: string, words: readonly string[]): str
 	const replacement = match[1] === "A" ? capitalize(article) : article;
 	return template.slice(0, match.index) + replacement + template.slice(match.index + 1);
 }
+
+/** Correct "a"/"an", merge "the The" and capitalize the start of every sentence. */
+export function tidyText(text: string): string {
+	return text
+		.replace(/\b(a) (?=[aeiou])(?!uni|us[eu]|eu|one|once)/gi, "$1n ")
+		.replace(/\b(the|local) The /gi, "$1 ")
+		.replace(/(^|[.!?] )([a-z])/g, (_match, before: string, letter: string) => before + letter.toUpperCase());
+}
