@@ -1,0 +1,32 @@
+{
+	"name": "house-of-random",
+	"version": "1.1.0",
+	"description": "Offline random generators for tabletop RPGs in Obsidian: NPCs, taverns, shops, places, factions and five-room dungeons",
+	"homepage": "https://github.com/MorastBlitz/house-of-random#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/MorastBlitz/house-of-random.git"
+	},
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+	},
+	"keywords": [
+		"obsidian",
+		"obsidian-plugin",
+		"ttrpg",
+		"random",
+		"generator"
+	],
+	"author": "MorastBlitz",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.11.0",
+		"builtin-modules": "^3.3.0",
+		"esbuild": "^0.20.2",
+		"obsidian": "^1.4.11",
+		"tslib": "^2.6.2",
+		"typescript": "^5.3.3"
+	}
+}

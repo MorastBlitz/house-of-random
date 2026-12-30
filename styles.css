@@ -1,0 +1,218 @@
+/* ==========================================================================
+   House of Random — Obsidian plugin styles
+   A lightweight fantasy theme rebuilt from the original web app (no CDN).
+   ========================================================================== */
+
+.hor-view {
+	--hor-gold: #d4af37;
+	--hor-gold-bright: #e8c547;
+	--hor-purple: #6b4e8a;
+	--hor-panel-border: #3a3048;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 0;
+	overflow: hidden;
+}
+
+/* ---------- Tab bar ---------- */
+.hor-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 8px 10px 0 10px;
+	border-bottom: 1px solid var(--hor-panel-border);
+}
+
+.hor-tab {
+	flex: 0 0 auto;
+	cursor: pointer;
+	background: transparent;
+	border: 1px solid transparent;
+	border-bottom: none;
+	border-radius: 8px 8px 0 0;
+	padding: 6px 10px;
+	font-size: 0.82rem;
+	letter-spacing: 0.02em;
+	color: var(--text-muted);
+}
+
+.hor-tab:hover {
+	color: var(--hor-gold);
+	background: rgba(212, 175, 55, 0.08);
+}
+
+.hor-tab.is-active {
+	color: var(--hor-gold);
+	background: rgba(212, 175, 55, 0.12);
+	border-color: var(--hor-panel-border);
+	border-bottom: 1px solid var(--background-primary);
+	margin-bottom: -1px;
+	font-weight: 600;
+}
+
+/* ---------- Toolbar ---------- */
+.hor-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px;
+	border-bottom: 1px solid var(--hor-panel-border);
+}
+
+.hor-toolbar label {
+	font-size: 0.8rem;
+	color: var(--text-muted);
+}
+
+.hor-toolbar select {
+	flex: 1 1 120px;
+	max-width: 200px;
+}
+
+.hor-toolbar .hor-spacer {
+	flex: 1 1 auto;
+}
+
+.hor-btn {
+	cursor: pointer;
+	border-radius: 6px;
+	padding: 6px 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	background: linear-gradient(180deg, #5a3e6e 0%, #3d1f56 100%);
+	border: 1px solid var(--hor-purple);
+	color: var(--hor-gold);
+}
+
+.hor-btn:hover {
+	background: linear-gradient(180deg, #6b4e8a 0%, #4a2570 100%);
+	color: var(--hor-gold-bright);
+}
+
+.hor-btn.hor-btn-gold {
+	background: linear-gradient(180deg, #c9a040 0%, #8b6914 100%);
+	border-color: var(--hor-gold);
+	color: #1a0a2e;
+}
+
+.hor-btn.hor-btn-gold:hover {
+	background: linear-gradient(180deg, #d4af37 0%, #a07c20 100%);
+	color: #0d0015;
+}
+
+.hor-btn.hor-btn-secondary {
+	background: transparent;
+	border: 1px solid var(--hor-panel-border);
+	color: var(--text-muted);
+}
+
+.hor-btn.hor-btn-secondary:hover {
+	border-color: var(--hor-purple);
+	color: var(--hor-gold);
+	background: rgba(107, 78, 138, 0.15);
+}
+
+/* ---------- Result area ---------- */
+.hor-result {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: 14px 16px 24px 16px;
+}
+
+.hor-result h1,
+.hor-result h2,
+.hor-result h3 {
+	color: var(--hor-gold);
+	letter-spacing: 0.03em;
+}
+
+.hor-result h2 {
+	font-size: 1.25rem;
+	margin-top: 0.4em;
+}
+
+.hor-result h3 {
+	font-size: 1rem;
+	margin-top: 0.8em;
+}
+
+.hor-result blockquote {
+	border-left: 3px solid var(--hor-purple);
+	margin: 0.4em 0;
+	padding-left: 0.8em;
+	color: var(--text-muted);
+}
+
+.hor-result hr {
+	border: none;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.35), transparent);
+	margin: 1rem 0;
+}
+
+.hor-empty {
+	color: var(--text-faint);
+	font-style: italic;
+	padding: 2rem 0.5rem;
+	text-align: center;
+}
+
+/* ---------- Saved items list (in-view session list) ---------- */
+.hor-saved {
+	padding: 0 16px 16px 16px;
+	border-top: 1px solid var(--hor-panel-border);
+}
+
+.hor-saved-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 0 6px 0;
+}
+
+.hor-saved-header h4 {
+	margin: 0;
+	font-size: 0.9rem;
+	color: var(--hor-gold);
+	letter-spacing: 0.04em;
+}
+
+.hor-saved-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 160px;
+	overflow-y: auto;
+}
+
+.hor-saved-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px 8px;
+	border: 1px solid var(--hor-panel-border);
+	border-radius: 6px;
+	font-size: 0.8rem;
+}
+
+.hor-saved-item span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hor-saved-item .hor-delete {
+	cursor: pointer;
+	color: var(--text-muted);
+	background: transparent;
+	border: none;
+	padding: 0 4px;
+}
+
+.hor-saved-item .hor-delete:hover {
+	color: #e88;
+}
