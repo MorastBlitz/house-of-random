@@ -1,9 +1,8 @@
 /**
  * Shared random helpers used by every generator.
  *
- * These mirror the behaviour of the helpers in the original PHP web app
- * (`array_rand`, `vsprintf`, the tavern a/an fixer, etc.) so the generated
- * content stays faithful to the web version.
+ * `includes/text.php` of the website contains the same helpers, so both produce
+ * the same kind of results.
  */
 
 /** Pick a random element from a non-empty array. */
@@ -21,6 +20,40 @@ export function chance(p: number): boolean {
 	return Math.random() < p;
 }
 
+/** Conditions that keep unsuitable combinations apart. */
+export interface Rules {
+	/** All of these tags must apply. */
+	need?: readonly string[];
+	/** None of these tags may apply. */
+	not?: readonly string[];
+	/** Tags that apply once this entry was chosen. */
+	tags?: readonly string[];
+	/** How often the entry counts, 1 by default. */
+	weight?: number;
+}
+
+export type Entry = string | ({ text: string } & Rules);
+
+/** Pick a random entry whose conditions fit the given tags. */
+export function pickFitting<T extends string | Rules>(list: readonly T[], tags: readonly string[]): T {
+	const fitting: T[] = [];
+	for (const entry of list) {
+		const rules: Rules = typeof entry === "string" ? {} : entry;
+		if ((rules.need ?? []).every((tag) => tags.includes(tag)) && !(rules.not ?? []).some((tag) => tags.includes(tag))) {
+			for (let i = 0; i < (rules.weight ?? 1); i++) {
+				fitting.push(entry);
+			}
+		}
+	}
+	return pick(fitting.length > 0 ? fitting : list);
+}
+
+/** Pick a fitting entry and return only its text. */
+export function pickText(list: readonly Entry[], tags: readonly string[]): string {
+	const entry = pickFitting(list, tags);
+	return typeof entry === "string" ? entry : entry.text;
+}
+
 /**
  * Fill `{key}` placeholders from a lookup map.
  * Unknown placeholders are left untouched.
@@ -29,69 +62,6 @@ export function fillTemplate(template: string, vars: Record<string, string>): st
 	return template.replace(/\{(\w+)\}/g, (match, key: string) =>
 		Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : match
 	);
-}
-
-/**
- * PHP-style `%s` substitution driven by an ordered list of category keys.
- * Equivalent to the original `doRandomStuff()` helper.
- */
-export function fillSprintf(
-	template: string,
-	keys: readonly string[],
-	lists: Record<string, readonly string[]>
-): string {
-	let index = 0;
-	return template.replace(/%s/g, () => {
-		const key = keys[index++];
-		const list = lists[key];
-		return list && list.length ? pick(list) : `[${key}]`;
-	});
-}
-
-/** Shuffle a copy of an array (Fisher–Yates). */
-export function shuffle<T>(arr: readonly T[]): T[] {
-	const out = arr.slice();
-	for (let i = out.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[out[i], out[j]] = [out[j], out[i]];
-	}
-	return out;
-}
-
-const VOWELS = new Set(["a", "e", "i", "o", "u"]);
-
-/** Return the correct indefinite article ("a" / "an") for a word. */
-export function indefiniteArticle(word: string): string {
-	const first = word.trim().charAt(0).toLowerCase();
-	return VOWELS.has(first) ? "an" : "a";
-}
-
-/** Capitalise the first character of a string. */
-export function capitalize(text: string): string {
-	return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/**
- * Fix the first `a %s` / `A %s` in a template so the article matches the
- * replacement word (e.g. "a %s" → "an enchanted mirror").
- *
- * Mirrors the `preg_match` + `substr_replace` logic in the PHP Tavern Builder.
- * `words` must be aligned with the order of `%s` placeholders in `template`.
- */
-export function fixFirstArticle(template: string, words: readonly string[]): string {
-	const match = /\b(a|A)\s+%s/.exec(template);
-	if (!match || match.index === undefined) {
-		return template;
-	}
-	const before = template.slice(0, match.index);
-	const keyIndex = (before.match(/%s/g) || []).length;
-	const word = words[keyIndex];
-	if (word === undefined) {
-		return template;
-	}
-	const article = indefiniteArticle(word);
-	const replacement = match[1] === "A" ? capitalize(article) : article;
-	return template.slice(0, match.index) + replacement + template.slice(match.index + 1);
 }
 
 /** Correct "a"/"an", merge "the The" and capitalize the start of every sentence. */

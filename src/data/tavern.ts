@@ -1,315 +1,379 @@
-/**
- * Tavern Builder data pools.
- * Ported from `builder/taverns.php` (original: House of Random).
- * Some entries were rewritten for this plugin and differ from the web app.
- */
+/** Texts for the Tavern Builder. */
 
 import { DistrictTier } from "./location";
+import { Entry } from "../util/random";
 
-export interface Template {
-	template: string;
-	keys: readonly string[];
+interface TavernTexts {
+	sizes: Record<DistrictTier, readonly string[]>;
+	buildings: Record<DistrictTier, readonly string[]>;
+	roofs: Record<DistrictTier, readonly string[]>;
+	beds: Record<DistrictTier, readonly string[]>;
+	features: readonly string[];
+	states: readonly Entry[];
+	lights: readonly string[];
+	extras: readonly string[];
+	descriptions: readonly string[];
+	/** Every group only contains things that can hang, stand or sit in its places. */
+	uniqueThings: ReadonlyArray<{ verb: string; places: readonly string[]; things: readonly string[] }>;
+	uniqueAdjectives: readonly string[];
+	uniqueActions: readonly string[];
+	uniques: readonly string[];
+	uniqueBeings: readonly string[];
+	rumors: readonly string[];
+	words: Record<string, readonly string[]>;
 }
 
-export const TAVERN_DESCRIPTION_TEMPLATES: readonly Template[] = [
-	{ template: "From the outside it is a %s %s with a %s. Regulars mention %s first. For the night, the house offers %s. %s", keys: ["size", "buildingType", "roof", "feature", "accommodation", "additional"] },
-	{ template: "Behind the sign waits a %s %s with %s. The place is %s and %s. If you want to stay, you get %s.", keys: ["size", "buildingType", "feature", "cleanliness", "lighting", "accommodation"] },
-	{ template: "Picture a %s %s, %s. The house offers %s. %s", keys: ["size", "buildingType", "cleanliness", "accommodation", "additional"] },
-	{ template: "Under its %s, this %s %s offers %s. The taproom is %s.", keys: ["roof", "size", "buildingType", "accommodation", "lighting"] },
-	{ template: "People come to this %s %s for %s. It is %s. Tired guests are offered %s.", keys: ["size", "buildingType", "feature", "cleanliness", "accommodation"] },
-	{ template: "A %s %s with %s catches your eye. It is %s and %s. For the night, you get %s.", keys: ["size", "buildingType", "feature", "cleanliness", "lighting", "accommodation"] },
-	{ template: "This %s %s has a %s and %s. The common room is %s. Guests are offered %s.", keys: ["size", "buildingType", "roof", "feature", "lighting", "accommodation"] },
-	{ template: "The %s %s has %s. It is %s and %s. For the night, there is a choice: %s, or the street.", keys: ["size", "buildingType", "feature", "cleanliness", "lighting", "accommodation"] },
-	{ template: "A %s %s with a %s, %s. Tired guests get %s. %s", keys: ["size", "buildingType", "roof", "cleanliness", "accommodation", "additional"] },
-	{ template: "You spot a %s %s, %s and %s. It offers %s.", keys: ["size", "buildingType", "cleanliness", "lighting", "accommodation"] },
-	{ template: "A %s %s, complete with %s. The place is %s and %s. The house offers %s.", keys: ["size", "buildingType", "feature", "cleanliness", "lighting", "accommodation"] },
-	{ template: "The %s %s is known for its %s. Inside, it's %s. For the night, you get %s.", keys: ["size", "buildingType", "roof", "lighting", "accommodation"] },
-	{ template: "A %s %s, %s, with %s. %s Guests find %s.", keys: ["size", "buildingType", "cleanliness", "feature", "additional", "accommodation"] },
-	{ template: "This %s %s is %s and has a %s. Guests are offered %s.", keys: ["size", "buildingType", "cleanliness", "roof", "accommodation"] },
-	{ template: "You enter a %s %s and notice %s. It is %s. The house offers %s.", keys: ["size", "buildingType", "feature", "lighting", "accommodation"] },
-	{ template: "A lantern swings above the door of a %s %s, its %s barely visible in the gloom. Inside, it's %s. Tired guests get %s.", keys: ["size", "buildingType", "roof", "lighting", "accommodation"] },
-	{ template: "The %s %s stands beneath a %s. It is %s and offers %s. %s", keys: ["size", "buildingType", "roof", "cleanliness", "accommodation", "additional"] },
-	{ template: "Through the fog, a %s %s emerges, %s and %s. For the night, you get %s.", keys: ["size", "buildingType", "cleanliness", "lighting", "accommodation"] },
-	{ template: "A %s %s, known to travelers for %s. Inside, it is %s. The house offers %s.", keys: ["size", "buildingType", "feature", "lighting", "accommodation"] },
-	{ template: "You find a %s %s tucked between larger buildings. Inside, you notice %s. It's %s. Guests get %s.", keys: ["size", "buildingType", "feature", "cleanliness", "accommodation"] },
-	{ template: "The %s %s with its %s welcomes you, %s. The house offers %s.", keys: ["size", "buildingType", "roof", "lighting", "accommodation"] },
-	{ template: "Rain drips off this %s %s and its %s. %s Inside, you'll find %s.", keys: ["size", "buildingType", "roof", "additional", "accommodation"] },
-	{ template: "Set back from the road, a %s %s invites travelers with %s. It is %s. For the night, you get %s.", keys: ["size", "buildingType", "feature", "cleanliness", "accommodation"] },
-	{ template: "A %s %s, %s and %s. The first thing you see is %s. Guests are offered %s.", keys: ["size", "buildingType", "cleanliness", "lighting", "feature", "accommodation"] },
-	{ template: "The %s %s has seen better days, but its %s still looks inviting. It is %s. Tired guests get %s.", keys: ["size", "buildingType", "roof", "lighting", "accommodation"] },
-];
-
-export const TAVERN_UNIQUE_TEMPLATES: readonly Template[] = [
-	{ template: "A %s %s is %s in the %s.", keys: ["adjective", "uniqueThing", "position", "location"] },
-	{ template: "In the %s, you notice a %s.", keys: ["location", "uniqueThing"] },
-	{ template: "Customers are drawn to a %s %s that %s.", keys: ["adjective", "uniqueThing", "action"] },
-	{ template: "Hanging prominently from the %s is a %s %s.", keys: ["surface", "adjective", "uniqueThing"] },
-	{ template: "Behind the counter, a %s %s quietly %s.", keys: ["adjective", "uniqueThing", "action"] },
-	{ template: "Near the %s, a %s %s %s.", keys: ["location", "adjective", "uniqueThing", "action"] },
-	{ template: "A %s %s %s, drawing the eye of every patron.", keys: ["adjective", "uniqueThing", "action"] },
-	{ template: "The %s is adorned with a %s %s.", keys: ["surface", "adjective", "uniqueThing"] },
-	{ template: "%s on the %s, a %s %s catches your attention.", keys: ["position", "surface", "adjective", "uniqueThing"] },
-	{ template: "Above the %s, a %s %s %s.", keys: ["location", "adjective", "uniqueThing", "action"] },
-	{ template: "A %s %s rests %s against the %s.", keys: ["adjective", "uniqueThing", "position", "surface"] },
-	{ template: "Patrons whisper about the %s %s %s in the %s.", keys: ["adjective", "uniqueThing", "position", "location"] },
-	{ template: "Mounted %s is a %s %s, %s.", keys: ["position", "adjective", "uniqueThing", "action"] },
-	{ template: "Every newcomer stops to stare at the %s %s that %s near the %s.", keys: ["adjective", "uniqueThing", "action", "location"] },
-	{ template: "A %s %s, %s from the %s, seems to watch the room.", keys: ["adjective", "uniqueThing", "position", "surface"] },
-	{ template: "The innkeeper proudly gestures toward a %s %s %s on the %s.", keys: ["adjective", "uniqueThing", "position", "surface"] },
-	{ template: "Local legend claims that the %s %s %s each night at midnight.", keys: ["adjective", "uniqueThing", "action"] },
-	{ template: "Set into the %s, a %s %s %s whenever someone enters.", keys: ["surface", "adjective", "uniqueThing", "action"] },
-	{ template: "A %s %s sits %s in the %s, surrounded by offerings from grateful travelers.", keys: ["adjective", "uniqueThing", "position", "location"] },
-	{ template: "Few notice the %s %s %s above the %s, but those who do can't look away.", keys: ["adjective", "uniqueThing", "position", "surface"] },
-];
-
-export const TAVERN_RUMOR_TEMPLATES: readonly Template[] = [
-	{ template: "Fishermen swear that a %s light made of %s drifts %s %s.", keys: ["adjective", "element", "preposition", "location"] },
-	{ template: "Someone paid a fortune to have the %s on %s searched for a %s %s.", keys: ["building", "street", "quality", "item"] },
-	{ template: "%s was never buried. The grave %s %s is empty.", keys: ["hero", "preposition", "location"] },
-	{ template: "%s lost %s and blames it on %s.", keys: ["subject", "currency", "expense"] },
-	{ template: "Do not trust the %s. The last ones who came through here were %s.", keys: ["group", "attribute"] },
-	{ template: "The %s have started digging in the %s %s %s.", keys: ["group", "placeType", "preposition", "location"] },
-	{ template: "A %s of %s was turned away at the gates of %s.", keys: ["quantity", "group", "location"] },
-	{ template: "Half of the %s in %s used to be %s.", keys: ["group", "location", "occupation"] },
-	{ template: "%s came back from %s and has not spoken a word since.", keys: ["subject", "location"] },
-	{ template: "Whoever sleeps near the %s in %s wakes up somewhere else.", keys: ["magicalThing", "location"] },
-	{ template: "Beware the %s %s that dwells %s the %s.", keys: ["adjective", "creature", "preposition", "location"] },
-	{ template: "A %s %s can be found %s %s, guarded by %s.", keys: ["quality", "item", "preposition", "location", "group"] },
-	{ template: "The %s of %s is %s, according to local tales.", keys: ["building", "location", "state"] },
-	{ template: "Rumor has it that %s %s the %s with %s.", keys: ["subject", "state", "building", "nounPlural"] },
-	{ template: "Deep %s %s, %s are %s.", keys: ["preposition", "location", "group", "attribute"] },
-	{ template: "The %s on %s is said to contain a %s %s.", keys: ["building", "street", "quality", "container"] },
-	{ template: "Local legends speak of %s %s, %s beneath %s.", keys: ["adjective", "group", "state", "location"] },
-	{ template: "A %s %s was recently discovered %s %s.", keys: ["quality", "itemAlt", "preposition", "location"] },
-	{ template: "The %s of %s is rumored to have been %s by a %s.", keys: ["building", "location", "state", "creature"] },
-	{ template: "Some say the %s on %s holds a %s %s.", keys: ["building", "street", "adjective", "noun"] },
-	{ template: "A %s %s lies hidden %s the %s, guarded by %s.", keys: ["adjective", "container", "preposition", "building", "group"] },
-	{ template: "Travelers tell of a %s %s that appears only during %s in %s.", keys: ["adjective", "item", "element", "location"] },
-	{ template: "The %s on %s was built atop the ruins of an %s %s.", keys: ["building", "street", "adjective", "building"] },
-	{ template: "Nobody dares enter the %s on %s after %s struck a bargain there.", keys: ["building", "street", "subject"] },
-	{ template: "A %s %s was last seen heading toward %s with %s.", keys: ["adjective", "group", "location", "nounPlural"] },
-	{ template: "The %s in %s is said to grant %s to those who %s.", keys: ["magicalThing", "location", "nounPlural", "attribute"] },
-	{ template: "The %s on %s is said to be guarded by a %s %s.", keys: ["building", "street", "adjective", "creature"] },
-	{ template: "A %s %s is rumored to be buried %s %s.", keys: ["quality", "container", "preposition", "location"] },
-	{ template: "The %s has been %s since the %s passed through.", keys: ["building", "state", "group"] },
-	{ template: "Some claim the %s of %s are really %s in disguise.", keys: ["group", "location", "occupation"] },
-	{ template: "At the bottom of the %s, a %s %s awaits discovery.", keys: ["location", "adjective", "item"] },
-	{ template: "Long ago, %s made a pact with a %s beneath the %s.", keys: ["hero", "creature", "building"] },
-	{ template: "The %s on %s moves to another spot after every night of %s.", keys: ["building", "street", "element"] },
-	{ template: "A %s %s preys on travelers along the road to %s.", keys: ["adjective", "creature", "location"] },
-	{ template: "Hidden within the %s on %s is a map leading to the %s of %s.", keys: ["building", "street", "building", "location"] },
-	{ template: "The %s pay tribute to a %s %s that dwells %s %s.", keys: ["group", "adjective", "creature", "preposition", "location"] },
-];
-
-export const TAVERN_DESC_WORDS: Record<string, readonly string[]> = {
-	size: [
-		"small", "modest", "simple", "single-storey", "two-storey", "grand", "large", "tiny", "compact", "spacious",
-		"enormous", "humble", "massive", "stately", "majestic", "narrow", "low-ceilinged", "cozy", "cramped", "cavernous",
-		"looming", "towering", "ramshackle", "dilapidated", "sturdy", "imposing", "sprawling", "three-storey", "vaulted", "low-slung",
+export const TAVERN: TavernTexts = {
+	sizes: {
+		low: ["tiny", "small", "narrow", "low-ceilinged", "cramped", "cozy", "crooked", "drafty", "squat", "humble"],
+		mid: ["modest", "roomy", "solid", "plain", "sizable", "broad", "two-storey", "spacious", "sturdy", "long"],
+		high: ["grand", "large", "stately", "imposing", "elegant", "magnificent", "sprawling", "three-storey", "splendid"],
+	},
+	buildings: {
+		low: [
+			"wooden shack", "log cabin", "wattle-and-daub house", "converted barn", "former stable", "old net shed",
+			"brick house", "timber house", "cottage",
+		],
+		mid: [
+			"half-timbered house", "stone house", "timber and brick house", "brick building", "whitewashed house",
+			"cobblestone building", "timber-framed hall", "converted mill", "former guildhall", "coaching inn",
+			"former chapel",
+		],
+		high: [
+			"villa", "mansion", "manor house", "former palace", "townhouse", "marble-fronted hall", "converted keep",
+			"ivy-covered manor", "former embassy",
+		],
+	},
+	roofs: {
+		low: [
+			"poorly thatched roof", "moss-covered roof", "sagging roof", "leaking roof", "patched roof",
+			"crooked shingle roof", "thatched roof",
+		],
+		mid: [
+			"slate roof", "red tile roof", "green tile roof", "gabled roof", "steeply pitched roof",
+			"freshly repaired roof", "shingled roof", "gray tile roof",
+		],
+		high: [
+			"copper roof", "turreted roof", "domed roof", "tiled mansard roof", "slate roof with gilded edges",
+			"white tile roof", "roof full of tall chimneys",
+		],
+	},
+	beds: {
+		low: [
+			"box beds built into the walls of the taproom",
+			"sleeping places on the warm kitchen floor",
+			"a loft full of hay and one very good mattress",
+			"wall benches with sheepskins",
+			"a handful of straw pallets behind a curtain",
+			"hammocks under the rafters",
+			"a few cots in curtained alcoves",
+		],
+		mid: [
+			"narrow chambers with a door bolt on the inside",
+			"rooms named after former guests",
+			"a dormitory with a dozen straw pallets",
+			"a few rooms with creaking iron beds",
+			"private rooms upstairs with feather beds",
+			"a common sleeping loft above the taproom",
+			"box beds built into the walls of the taproom",
+		],
+		high: [
+			"private rooms upstairs with feather beds",
+			"suites with their own fireplaces",
+			"rooms named after former guests",
+			"four-poster beds with fresh linen",
+			"quiet rooms that face the garden",
+			"chambers with a bell to call the servants",
+		],
+	},
+	features: [
+		"a counter made from an old rowboat",
+		"a wall full of forgotten hats",
+		"a kitchen that is open to the taproom",
+		"long tables carved with the names of guests",
+		"a well in the middle of the room",
+		"round windows from a wrecked ship",
+		"a back door that everyone pretends not to see",
+		"a tiled stove with a bench around it",
+		"a board with unpaid tabs, sorted by excuse",
+		"a roaring stone hearth",
+		"a carved mahogany bar",
+		"trophies of past hunts on the walls",
+		"a small stage for traveling minstrels",
+		"a wine rack that covers an entire wall",
+		"a massive beer barrel in the corner",
+		"stained glass windows that show local legends",
+		"a heavy oak door studded with iron nails",
 	],
-	buildingType: [
-		"wooden shack", "half-timbered building", "stone-walled building", "timber and brick building", "building of stone walls",
-		"ornate villa", "rustic cottage", "modern brick structure", "ancient fortress", "sprawling mansion",
-		"quaint lodge", "sturdy stone edifice", "converted warehouse", "former chapel", "converted mill",
-		"riverside tavern", "cliffside inn", "cobblestone building", "log cabin", "wattle-and-daub house",
-		"repurposed guildhall", "whitewashed building", "crumbling tower house", "timber-framed hall", "thatched longhouse",
-		"ivy-covered manor",
+	states: [
+		{ text: "clean only where the landlord happens to look", not: ["high"] },
+		"so tidy that guests take off their boots",
+		{ text: "sticky up to knee height", not: ["high"] },
+		"in better shape than its reputation",
+		{ text: "shared with a large and confident family of mice", not: ["high"] },
+		"visited nightly by something that rearranges the chairs",
+		"full of strange noises",
+		"famous for a drinking song that nobody may leave during",
+		"surprisingly tidy",
+		{ text: "strewn with sawdust and nutshells", not: ["high"] },
+		"scrubbed spotless from floor to ceiling",
+		"thick with pipe smoke and the smell of ale",
+		{ text: "notorious for its sticky floors", not: ["high"] },
+		"kept immaculate by a fussy halfling",
+		{ text: "dusty in the corners", not: ["high"] },
 	],
-	roof: [
-		"poorly-thatched roof", "green tile roof", "heather-thatched roof", "gray tile roof", "white tile roof",
-		"red tile roof", "slate roof", "copper roof", "gabled roof", "hipped roof",
-		"flat roof", "steeply pitched roof", "arched roof", "moss-covered roof", "shingled roof",
-		"turreted roof", "domed roof", "vaulted roof", "tiled mansard roof", "wooden shingle roof",
-		"leaking roof", "freshly repaired roof", "sagging roof",
+	lights: [
+		"lit by candles stuck into old bottles",
+		"only as bright as the kitchen fire allows",
+		"bright enough to read the small print on the bill",
+		"lit by a ship's lantern that sways without any wind",
+		"lit by jars full of fireflies",
+		"bathed in warm firelight",
+		"lit by hanging lanterns of colored glass",
+		"bathed in the soft glow of enchanted crystals",
+		"lit by beeswax candles on every table",
+		"dark except for a single lantern at the bar",
+		"lit by floating motes of magical light",
 	],
-	feature: [
-		"a counter made from an old rowboat", "a wall full of forgotten hats", "a kitchen that is open to the taproom", "long tables carved with the names of guests", "a staircase that is far too steep for drinkers",
-		"a well in the middle of the room", "round windows from a wrecked ship", "a back door that everyone pretends not to see", "a tiled stove with a bench around it", "a board with unpaid tabs, sorted by excuse",
-		"a roaring stone hearth", "a carved mahogany bar counter", "trophies of past hunts mounted on the walls", "a small stage for traveling minstrels", "a well-stocked wine rack behind the bar",
-		"a massive beer barrel tapped in the corner", "animal heads mounted above the fireplace", "a hidden trapdoor behind the bar", "stained glass windows depicting local legends", "a heavy oak door studded with iron nails",
+	extras: [
+		"One table is always kept free, and nobody explains why.",
+		"A dice game in the back room has been going on for three days.",
+		"The stuffed bear by the door wears a hat that changes daily.",
+		"Horses are looked after better here than their riders.",
+		"Someone has painted small eyes on every beam.",
+		"The landlord was once a customs officer and still likes to search bags.",
+		"A trapdoor behind the bar leads to a smugglers' tunnel.",
+		"The innkeeper keeps a blink dog as a pet.",
+		"An old bard sits in the corner, always ready with a tale.",
+		"The cellar doubles as a secret meeting place for a local faction.",
+		"A talking raven near the door greets every visitor.",
+		"The floorboards creak in a pattern that almost sounds like music.",
+		"A wishing well in the courtyard is said to grant small favors.",
+		"The kitchen is famous for its spiced meat pies.",
 	],
-	cleanliness: [
-		"clean only where the landlord happens to look", "so tidy that guests take off their boots", "sticky up to knee height", "in better shape than its reputation", "shared with a large and confident family of mice",
-		"visited nightly by something that rearranges the chairs", "full of draughts and strange noises", "famous for a drinking song that nobody may leave during", "surprisingly tidy for such a rough establishment", "strewn with sawdust and peanut shells",
-		"spotlessly scrubbed from floor to ceiling", "thick with pipe smoke and the smell of ale", "notorious for its sticky floors", "kept immaculate by a fussy halfling innkeeper", "dusty and neglected in the corners",
+	descriptions: [
+		"From the outside it is a {size} {building} with a {roof}. Regulars mention {feature} first. For the night, the house offers {beds}. {extra}",
+		"Behind the sign waits a {size} {building} with {feature}. The place is {state} and {light}. If you want to stay, you get {beds}.",
+		"Picture a {size} {building}, {state}. The house offers {beds}. {extra}",
+		"Under its {roof}, this {size} {building} offers {beds}. The taproom is {light}.",
+		"People come to this {size} {building} for {feature}. It is {state}. Tired guests are offered {beds}.",
+		"A {size} {building} with {feature} catches your eye. It is {state} and {light}. For the night, you get {beds}.",
+		"This {size} {building} has a {roof} and {feature}. The common room is {light}. Guests are offered {beds}.",
+		"The {size} {building} has {feature}. It is {state} and {light}. For the night, there is a choice: {beds}, or the street.",
+		"A {size} {building} with a {roof}, {state}. Tired guests get {beds}. {extra}",
+		"You spot a {size} {building}, {state} and {light}. It offers {beds}.",
+		"The {size} {building} is known all over town for its {roof}. Inside, it is {light}. For the night, you get {beds}.",
+		"A {size} {building}, {state}, with {feature}. {extra} Guests sleep well enough, because the house offers {beds}.",
+		"This {size} {building} is {state} and has a {roof}. Guests are offered {beds}.",
+		"You enter a {size} {building} and notice {feature}. It is {light}. The house offers {beds}.",
+		"A lantern swings above the door of a {size} {building}, its {roof} barely visible in the dark. Inside, it is {light}. Tired guests get {beds}.",
+		"Out of the evening fog comes a {size} {building}, {state} and {light}. For the night, you get {beds}.",
+		"A {size} {building}, known to travelers for {feature}. Inside, it is {light}. The house offers {beds}.",
+		"You hear this {size} {building} before you see it. Inside, you notice {feature}. It is {state}. Guests get {beds}.",
+		"Rain drips from the {roof} of this {size} {building}. {extra} Inside, you will find {beds}.",
+		"Most guests of this {size} {building} come back for {feature}. The rest come back for {beds}. {extra}",
 	],
-	lighting: [
-		"lit by candles stuck into old bottles", "only as bright as the kitchen fire allows", "bright enough to read the small print on the bill", "lit by a ship's lantern that sways without any wind", "lit by jars full of fireflies",
-		"flickering under candlelight", "bathed in warm firelight from a massive hearth", "illuminated by hanging lanterns of colored glass", "cast in the soft glow of enchanted crystals", "lit by dozens of beeswax candles on every table",
-		"shadowy save for a single lantern at the bar", "lit by floating motes of magical light", "bathed in sunlight streaming through tall windows",
+	uniqueThings: [
+		{
+			verb: "hangs",
+			places: [
+				"on the wall behind the bar", "above the mantelpiece", "beside the entrance", "between two windows",
+				"halfway up the stairs",
+			],
+			things: [
+				"dragon skull", "mirror", "painting of a stranger", "tapestry", "clock without hands",
+				"mermaid figurehead", "owlbear head", "shield with a coat of arms", "mask with two faces",
+			],
+		},
+		{
+			verb: "stands",
+			places: [
+				"in the middle of the taproom", "beside the hearth", "in a corner of the common room",
+				"at the foot of the stairs", "in the courtyard", "next to the bar",
+			],
+			things: [
+				"suit of armor", "totem pole", "golden harp", "fountain", "iron cauldron", "stone sarcophagus",
+				"runestone", "mechanical fortune-teller", "statue of a former guest", "grandfather clock",
+			],
+		},
+		{
+			verb: "hangs",
+			places: ["above the bar", "over the longest table", "high above the taproom", "just inside the door"],
+			things: [
+				"crystal chandelier", "ship's lantern", "model ship", "bronze bell", "stuffed crocodile",
+				"wagon wheel full of candles", "birdcage without a bird",
+			],
+		},
+		{
+			verb: "sits",
+			places: [
+				"on the mantelpiece", "on a shelf behind the bar", "in an alcove by the door",
+				"under a glass dome on the counter", "on the window sill",
+			],
+			things: [
+				"music box", "mummified hand", "crystal orb", "silver tankard", "ship in a bottle", "brass automaton",
+				"dragon egg", "carved idol", "hourglass",
+			],
+		},
 	],
-	accommodation: [
-		"box beds built into the walls of the taproom", "sleeping places on the warm kitchen floor", "a loft full of hay and one very good mattress", "narrow chambers with a door bolt on the inside", "wall benches with sheepskins",
-		"rooms named after former guests", "private rooms upstairs with feather beds", "a dormitory with a dozen straw pallets", "a handful of curtained alcoves with cots", "a few rooms with creaking iron bedframes",
-		"several booths lining the walls with benches", "a common sleeping loft above the main hall", "a few sturdy oak tables and mismatched chairs",
+	uniqueAdjectives: [
+		"ancient", "mysterious", "eerie", "peculiar", "strange", "blackened", "curious", "uncanny", "weathered",
+		"unusual", "enchanted", "cursed", "remarkable",
 	],
-	additional: [
-		"Room four is never rented out, and nobody explains why.", "A dice game in the back room has been going on for three days.", "The stuffed bear by the door is wearing a hat that changes daily.", "Horses are looked after better here than their riders.", "Someone has painted small eyes on every beam.",
-		"The house used to be a customs post, and the landlord still likes to search bags.", "A trapdoor behind the bar leads to a smuggler's tunnel.", "The innkeeper keeps a blink dog as a pet.", "An old bard sits in the corner, always ready with a tale.", "The cellar doubles as a secret meeting place for a local faction.",
-		"A talking raven perched near the door greets every visitor.", "The floorboards creak in a pattern that almost sounds like music.", "A wishing well in the courtyard is said to grant minor boons.", "The kitchen is famous for its spiced meat pies.",
+	uniqueActions: [
+		"glows softly",
+		"hums a tune nobody knows",
+		"whispers",
+		"gives off an eerie light",
+		"seems to breathe",
+		"changes color",
+		"gives off thin wisps of smoke",
+		"casts a shadow that moves on its own",
+		"trembles as if it were cold",
+		"chimes like a distant bell",
+		"pulses like a heartbeat",
+		"smells of the sea",
+		"turns to face the door",
 	],
-};
-
-export const TAVERN_UNIQUE_WORDS: Record<string, readonly string[]> = {
-	adjective: [
-		"ancient", "mysterious", "whimsical", "eerie", "charming", "magical", "peculiar", "enigmatic", "strange", "unusual",
-		"sinister", "ethereal", "grotesque", "beautiful", "intricate", "forgotten", "gleaming", "battered", "pristine", "otherworldly",
+	uniques: [
+		"A {adjective} {thing} {verb} {place}. Now and then it {action}.",
+		"Newcomers always stare at the {adjective} {thing} {place}. Sometimes it {action}.",
+		"Regulars swear that the {adjective} {thing} {place} {action} whenever somebody lies.",
+		"The innkeeper is very proud of the {adjective} {thing} {place}, although it {action} at the worst moments.",
+		"Nobody admits to having put up the {adjective} {thing} {place}. At night, it {action}.",
+		"Ask about the {adjective} {thing} {place}, and the whole room goes quiet.",
+		"At closing time, the {adjective} {thing} {place} {action}.",
+		"A {adjective} {thing} {verb} {place}, surrounded by small gifts from grateful travelers.",
+		"Few guests notice the {adjective} {thing} {place}, but those who do cannot look away.",
+		"Somebody has offered a fortune for the {adjective} {thing} that {verb} {place}.",
 	],
-	uniqueThing: [
-		"dragon skull", "talking fireplace", "enchanted mirror", "singing fountain", "cursed painting", "animated suit of armor", "magical clock", "mysterious tapestry", "floating orb", "spectral bartender",
-		"crystal chandelier", "carved totem pole", "golden harp", "phantom pianist", "living tree", "bubbling cauldron", "glowing runestone", "taxidermied owlbear", "haunted music box", "floating chandelier",
-		"mermaid figurehead", "stained glass window", "mummified hand", "mechanical contraption", "ancient sarcophagus",
+	uniqueBeings: [
+		"A spectral bartender still serves drinks after midnight and never forgets an order.",
+		"A ghostly pianist plays every evening and only stops when somebody claps.",
+		"The fireplace talks, mostly about the weather and mostly at night.",
+		"A living tree grows through the taproom and drops a single golden leaf every autumn.",
+		"An animated broom sweeps the floor and has no patience with slow drinkers.",
+		"The landlord's cat has been dead for years, which has not changed its habits.",
+		"A door on the upper floor leads to a different room every evening.",
 	],
-	position: [
-		"suspended", "displayed", "mounted", "set", "fixed", "hanging", "affixed", "prominently placed", "draped", "ensconced",
-		"leaning", "propped", "nestled", "wedged", "dangling", "perched", "resting", "bolted", "chained", "protruding",
+	rumors: [
+		"Fishermen swear that a {light} drifts over {region} on nights of {night}.",
+		"Someone paid a fortune to have the {building} on {street} searched for a {quality} {item}.",
+		"{hero} was never buried. The grave near {region} is empty.",
+		"{person} lost {loss} and blames it on {cause}.",
+		"Do not trust the {people} who came through here last week. They are {trait}.",
+		"A group of {people} has started digging beneath the {building} on {street}.",
+		"A band of {people} was last seen on the road to {region}. Only one of them came back.",
+		"Half of the {people} in this town used to be {formerly}.",
+		"{person} came back from {region} and has not spoken a word since.",
+		"Whoever falls asleep beside the {wonder} near {region} wakes up somewhere else.",
+		"Beware the {nature} {creature} that lives beneath {region}.",
+		"A {quality} {item} lies hidden near {region}, guarded by {people}.",
+		"The {building} on {street} is {condition}, or so the neighbors say.",
+		"The {building} on {street} is said to contain a {container}. Nobody has dared to open it.",
+		"A sack of {loot} was found near {region}. The finder has not been seen since.",
+		"The {building} on {street} was built on the ruins of a much older {building2}.",
+		"Nobody dares to enter the {building} on {street} since {person} struck a bargain there.",
+		"The {wonder} near {region} is said to grant {gift} to those who {deed}.",
+		"Under the {building} on {street} lives a {nature} {creature}. The neighbors bring it food.",
+		"A {container} is said to be buried near {region}. Three maps show the place, and no two of them agree.",
+		"The {building} on {street} has been {condition} since a troop of {people} spent the night there.",
+		"Some claim that the {people} on {street} are really {disguise}.",
+		"Long ago, {hero} made a pact with a {creature} beneath the {building} on {street}.",
+		"The {building} on {street} moves a few steps to the left after every night of {night}.",
+		"A {nature} {creature} preys on travelers along the road to {region}.",
+		"Hidden in the {building} on {street} is a map that leads to {region}.",
+		"The {people} near {region} pay tribute to a {nature} {creature} that lives there.",
+		"{person} bought a {quality} {item} from a stranger. The stranger wants it back.",
 	],
-	location: [
-		"bar", "corner", "counter", "entrance", "backroom", "lobby", "main hall", "side room", "pub", "booth",
-		"tavern", "saloon", "parlor", "reception", "stairwell", "hearth", "balcony", "cloakroom", "cellar", "gallery",
-	],
-	action: [
-		"glows softly", "hums a tune", "whispers secrets", "emits a soft chime", "flickers mysteriously", "gives off an eerie light", "seems to breathe", "shimmers", "radiates a soft glow", "sings quietly",
-		"pulses rhythmically", "changes color", "floats gently", "emits wisps of smoke", "drips glowing liquid", "hums with arcane energy", "casts shifting shadows", "levitates slowly", "sparks intermittently", "pulses with a heartbeat-like rhythm",
-	],
-	surface: [
-		"ceiling", "wall", "overhead beam", "doorframe", "shelf", "plaster", "mantelpiece", "archway", "window sill", "rafters",
-		"pillar", "lintel", "pedestal", "balustrade", "cornice",
-	],
-};
-
-export const TAVERN_RUMOR_WORDS: Record<string, readonly string[]> = {
-	adjective: [
-		"seething", "mysterious", "ancient", "hidden", "forgotten", "cursed", "smoldering", "radiant", "arcane", "shrouded",
-		"haunted", "shadowed", "twisted", "eldritch", "primordial", "whispering", "spectral", "abyssal", "frozen", "burning",
-		"ethereal", "corrupted", "celestial", "netherworld", "void-touched",
-	],
-	element: [
-		"lava and fire", "ice and shadow", "storm and thunder", "embers and smoke", "frost and mist",
-		"lightning and storm", "ashes and cinder", "blood and iron", "moonlight and void", "crystal and starlight",
-		"acid and venom", "shadow and silence", "earth and bone", "water and memory", "sand and time",
-	],
-	preposition: [
-		"beneath", "within", "around", "deep within", "above", "behind", "beyond", "among", "through", "underneath",
-		"alongside", "atop", "beside", "across", "below",
-	],
-	location: [
-		"Lower Quern", "Glass Dunes", "Lantern Abbey", "Sunless Stairs", "Needles of Oru",
-		"Hollowroot Forest", "Smugglers' Caves", "Leaning Tower of Pell", "Cold Anvil Hills", "Drumming Jungle",
-		"Shepherd's Teeth", "White Saddle", "Sunken Temple of Vorlag", "Whispering Marshes", "Thornwood Thicket",
-		"Obsidian Depths", "Cloudpeak Monastery", "Drowned City of Ith-Amar", "Shattered Steppes", "Vale of Black Roses",
-	],
-	building: [
-		"warehouse", "tower", "tavern", "castle", "abbey", "ruined tower", "fortress", "barracks", "guild hall", "sanctum",
-		"outpost", "monastery", "citadel", "vault", "library", "cathedral", "watchtower", "mausoleum", "granary", "shipyard",
-	],
-	street: [
-		"Pickaxe Lane", "Old Orchard Way", "Mirror Street", "Seven Bells Road", "Duskwatch Road",
-		"Runeblade Alley", "Moonlit Path", "Ironbound Street", "Gallows Way", "Thieves' Row",
-		"Merchant's Parade", "Shadowmere Lane", "Kingmaker Boulevard", "Beggar's Bend", "Rosethorn Close",
-	],
-	quality: [
-		"flying", "enchanted", "mysterious", "invisible", "cursed", "blessed", "whispering", "flaming", "ethereal", "ancient",
-		"radiant", "frostbitten", "shadowed", "shifting", "singing", "bleeding", "phasing", "levitating", "sentient", "glowing",
-	],
-	item: [
-		"ship", "portal", "artifact", "workshop", "sigil", "chalice", "relic", "crystal", "crown", "scepter",
-		"amulet", "idol", "grimoire", "talisman", "scroll", "key", "blade", "mirror", "gem", "bell",
-	],
-	hero: [
-		"Brannick the Late", "Ysolde Threefingers", "Old Captain Marrow", "Tamsin of the Ford", "Hobb the Giant-Friend",
-		"Ottiline Rook", "Vaelor", "Thaliel", "Ormus", "Zorvan",
-		"Tyrren", "Lazriel", "Gideon", "Aridan", "Selene Dawnbreaker",
-		"Korgath Ironshield", "Elowen Starweaver", "Draven Blackthorn", "Magnus the Unbroken",
-	],
-	subject: [
-		"Nell Harrow", "Old Bettany", "Barnaby Stope", "Joss Ferrier", "Linnet Quade",
-		"Aunt Perrin", "Odo Wickham", "Wendel Crake", "Sister Amity", "Little Tobin",
-		"Hob Carillon", "Doctor Quillon", "Marthe Brindle", "Hester Vane", "Silas Grubb",
-		"Rufus Tallow", "Delia", "Corbin", "Mira", "Petyr",
-	],
-	currency: [
-		"a whole month's wages", "the family silver", "a purse full of gold", "a prize-winning pig", "jewels",
-		"platinum", "obsidian coins", "arcane credits", "golden doubloons", "electrum bars",
-		"dragon scales", "soul gems", "starmetal ingots", "coral pearls",
-	],
-	expense: [
-		"loaded dice", "a badly drawn treasure map", "the wrong advice", "forbidden tomes", "arcane reagents",
-		"gambling debts", "arcane relics", "exotic poisons", "rare spell components", "dragon eggs",
-		"silk from foreign lands", "enchanted gemstones", "illegal magical artifacts",
-	],
-	group: [
-		"town guards", "dwarven miners", "spiders", "goblins", "trolls", "ghouls", "nymphs", "clerics", "elves", "miners",
-		"warlocks", "necromancers", "cultists", "bandits", "smugglers", "mercenaries", "knights", "bounty hunters", "lycanthropes", "sprites",
-	],
-	attribute: [
-		"cannibals", "powerful", "easily bribed", "evil", "wanted in three towns",
-		"cursed", "cruel", "twisted", "shadowy", "ancient",
-		"eldritch", "venomous", "undead", "mindless", "feral",
-		"mutated", "demonic", "ethereal", "possessed", "cannibalistic",
-	],
-	placeType: [
-		"crypts", "catacombs", "ruins", "tunnels", "lairs", "groves", "strongholds", "sepulchers", "burial grounds", "caverns",
-		"dungeons", "tombs", "mines", "temples", "swamps",
-	],
-	quantity: [
-		"horde", "swarm", "legion", "pack", "scores", "dozens", "hundreds", "multitude", "army", "flock",
-		"band", "cluster", "throng", "myriad", "plethora",
-	],
-	occupation: [
-		"assassins", "spellcasters", "enchanters", "sorcerers", "bounty hunters", "shadow dancers", "summoners", "illusionists", "necromancers", "shapeshifters",
-		"doppelgangers", "vampires", "werebeasts", "poltergeists", "spirits",
-	],
-	magicalThing: [
-		"magical portal", "enchanted gateway", "mystic door", "cursed mirror", "floating citadel", "arcane rift", "glowing rune", "ethereal staircase", "phantom bridge", "living portal",
-		"singing crystal", "time-warped archway",
-	],
-	container: [
-		"clay urn", "forgotten vault", "hidden chamber", "runed chest", "arcane reliquary",
-		"ironclad safe", "enchanted coffin", "obsidian casket", "warded strongbox", "crystal sarcophagus",
-		"iron maiden", "petrified egg",
-	],
-	state: [
-		"invisible", "transformed", "mutated", "ascended", "possessed", "corrupted", "shadow-bound", "enchanted", "cursed", "petrified",
-		"frozen in time", "trapped in amber", "bound to the void", "lost between worlds", "enslaved", "awakened",
-	],
-	itemAlt: [
-		"gems", "jewelry", "dragon teeth", "obsidian shards", "enchanted rings", "witch stones", "crystals", "runes", "soul coins", "phoenix feathers",
-		"unicorn horns", "basilisk scales", "moonstone pendants",
-	],
-	creature: [
-		"dragon", "doppelganger", "werewolf", "giant", "vampire",
-		"demon lord", "wraith", "gargoyle", "specter", "troll",
-		"lich", "basilisk", "chimera", "manticore", "griffin",
-	],
-	noun: [
-		"font", "collection", "entrance", "workshop", "altar", "codex", "pillar", "monolith", "tome", "reliquary",
-		"nexus", "obelisk", "sanctuary", "gateway", "labyrinth",
-	],
-	nounPlural: [
-		"wishes", "visions", "potions", "elixirs", "tools", "pets", "slaves", "artifacts", "manuscripts", "sigils",
-		"souls", "treasures", "memories", "prophecies", "curses",
-	],
-};
-
-export const TAVERN_BUILDING_TYPES_BY_TIER: Record<DistrictTier, readonly string[]> = {
-	low: [
-		"wooden shack", "rustic cottage", "quaint lodge", "sturdy stone edifice", "wattle-and-daub house",
-		"log cabin", "converted warehouse", "crumbling tower house", "weathered barn",
-	],
-	mid: [
-		"half-timbered building", "stone-walled building", "timber and brick building", "building of stone walls", "rustic cottage",
-		"quaint lodge", "modern brick structure", "sturdy stone edifice", "whitewashed building", "cobblestone building",
-		"timber-framed hall", "converted mill", "repurposed guildhall",
-	],
-	high: [
-		"ornate villa", "sprawling mansion", "ancient fortress", "sturdy stone edifice", "half-timbered building",
-		"stone-walled building", "ivy-covered manor", "grand palace", "elaborate manor", "elegant townhouse",
-	],
-};
-
-export const TAVERN_SIZES_BY_TIER: Record<DistrictTier, readonly string[]> = {
-	low: ["tiny", "small", "modest", "humble", "compact", "simple", "narrow", "low-ceilinged", "cramped", "cozy", "ramshackle"],
-	mid: ["small", "modest", "simple", "single-storey", "two-storey", "compact", "spacious", "enormous", "humble", "sturdy", "low-slung", "sizable"],
-	high: ["grand", "large", "spacious", "enormous", "massive", "stately", "majestic", "imposing", "towering", "cavernous", "three-storey", "sprawling", "vaulted"],
+	words: {
+		region: [
+			"Lower Quern", "the Glass Dunes", "Lantern Abbey", "the Sunless Stairs", "the Needles of Oru",
+			"Hollowroot Forest", "the Smugglers' Caves", "the Leaning Tower of Pell", "the Cold Anvil Hills",
+			"the Drumming Jungle", "the Shepherd's Teeth", "the White Saddle", "the Sunken Temple of Vorlag",
+			"the Whispering Marshes", "the Thornwood", "the Obsidian Depths", "Cloudpeak Monastery",
+			"the Drowned City of Ith-Amar", "the Shattered Steppes", "the Vale of Black Roses",
+		],
+		building: [
+			"warehouse", "watchtower", "abbey", "guild hall", "granary", "library", "mausoleum", "chapel",
+			"bathhouse", "counting house", "theater", "armory", "windmill", "courthouse",
+		],
+		street: [
+			"Pickaxe Lane", "Old Orchard Way", "Mirror Street", "Seven Bells Road", "Duskwatch Road",
+			"Runeblade Alley", "Ironbound Street", "Gallows Way", "Thieves' Row", "Merchant's Parade",
+			"Shadowmere Lane", "Kingmaker Boulevard", "Beggar's Bend", "Rosethorn Close",
+		],
+		light: [
+			"pale green light", "single red lantern", "ring of small blue flames", "golden glow",
+			"light without a source", "procession of tiny lights",
+		],
+		night: ["heavy fog", "thunder", "falling stars", "black rain", "complete silence", "red moonlight", "heavy snow"],
+		quality: [
+			"cursed", "enchanted", "whispering", "glowing", "singing", "ancient", "bleeding", "blackened", "stolen",
+			"sentient", "priceless",
+		],
+		item: [
+			"chalice", "crown", "amulet", "scroll", "key", "blade", "mirror", "bell", "idol", "grimoire", "gem",
+			"ring", "scepter",
+		],
+		container: [
+			"runed chest", "sealed clay urn", "locked strongbox", "coffin that is far too heavy",
+			"casket of obsidian", "petrified egg", "box made of lead", "crystal sarcophagus",
+		],
+		loot: [
+			"basilisk scales", "phoenix feathers", "soul coins", "dragon teeth", "moonstones", "enchanted rings",
+			"witch stones", "unicorn horns", "obsidian coins",
+		],
+		hero: [
+			"Brannick the Late", "Ysolde Threefingers", "Old Captain Marrow", "Tamsin of the Ford",
+			"Hobb the Giant-Friend", "Ottiline Rook", "Selene Dawnbreaker", "Korgath Ironshield", "Elowen Starweaver",
+			"Draven Blackthorn", "Magnus the Unbroken",
+		],
+		person: [
+			"Nell Harrow", "Old Bettany", "Barnaby Stope", "Joss Ferrier", "Linnet Quade", "Aunt Perrin",
+			"Odo Wickham", "Wendel Crake", "Sister Amity", "Little Tobin", "Hob Carillon", "Doctor Quillon",
+			"Marthe Brindle", "Hester Vane", "Silas Grubb", "Rufus Tallow",
+		],
+		loss: [
+			"a whole month's wages", "the family silver", "a purse full of gold", "a prize-winning pig",
+			"three dragon scales", "a chest of coral pearls", "the deed to the house", "a bar of starmetal",
+			"two good horses", "an inherited vineyard",
+		],
+		cause: [
+			"loaded dice", "a badly drawn treasure map", "bad advice", "gambling debts", "a love potion",
+			"a forged letter", "a false priest", "silk that turned to dust", "a dragon egg that never hatched",
+			"a very charming stranger",
+		],
+		people: [
+			"miners", "smugglers", "cultists", "bandits", "mercenaries", "knights", "bounty hunters", "clerics",
+			"warlocks", "pilgrims", "merchants", "goblins", "dwarves", "tinkers",
+		],
+		trait: [
+			"easily bribed", "cursed", "wanted in three towns", "not entirely human", "possessed", "long dead",
+			"armed to the teeth", "afraid of the dark", "far too friendly", "looking for someone",
+		],
+		formerly: ["pirates", "assassins", "soldiers", "thieves", "nobles", "executioners", "actors", "spies"],
+		disguise: [
+			"spies", "vampires", "shapeshifters", "doppelgangers", "necromancers", "ghosts", "runaway nobles",
+			"werewolves", "assassins",
+		],
+		condition: [
+			"cursed", "haunted", "enchanted", "invisible during a full moon", "locked from the inside",
+			"colder than the street outside", "larger on the inside",
+		],
+		wonder: [
+			"cursed mirror", "glowing runestone", "phantom bridge", "singing crystal", "archway without a wall",
+			"living door", "ghostly staircase", "old wishing stone",
+		],
+		gift: ["three wishes", "visions", "good luck", "a long life", "lost memories", "true dreams"],
+		deed: [
+			"bring it a secret", "come alone", "can keep silent for a day", "leave behind something they love",
+			"walk around it three times", "know its true name",
+		],
+		nature: ["very old", "blind", "sleepless", "vengeful", "lonely", "cursed", "cunning", "talkative", "homesick"],
+		creature: [
+			"dragon", "doppelganger", "werewolf", "giant", "vampire", "demon", "wraith", "gargoyle", "troll", "lich",
+			"basilisk", "chimera", "manticore", "griffin",
+		],
+	},
 };

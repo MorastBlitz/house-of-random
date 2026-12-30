@@ -1,56 +1,43 @@
 /** Place Finder generator. */
 
 import { Place } from "../types";
-import { generateBuildingName } from "../data/names";
-import {
-	PLACE_ADVENTURE_HOOKS,
-	PLACE_ATTITUDES,
-	PLACE_NATURAL_FEATURES,
-	PLACE_NEW_IDENTITY_ROLES,
-	PLACE_NEW_TEMPLATES,
-	PLACE_OLD_IDENTITY_ROLES,
-	PLACE_REASONS,
-	PLACE_REMAINS,
-	PLACE_RUIN_STATUS,
-	PLACE_SPECIALS,
-	PLACE_STORY_TEMPLATES,
-	PLACE_STRUCTURES,
-	PLACE_TEMPLATES,
-	PLACE_LOCATION_TYPES,
-} from "../data/places";
-import { fillTemplate, pick, tidyText } from "../util/random";
+import { PLACE } from "../data/places";
+import { fillTemplate, pick, pickFitting, pickText, tidyText } from "../util/random";
 
 /** Roll a complete place with layered lore. */
 export function generatePlace(): Place {
-	const description = fillTemplate(pick(PLACE_TEMPLATES), {
-		location_type: pick(PLACE_LOCATION_TYPES),
-		structure: pick(PLACE_STRUCTURES),
-		ruin_status: pick(PLACE_RUIN_STATUS),
-		natural_feature: pick(PLACE_NATURAL_FEATURES),
+	const where = pickFitting(PLACE.wheres, []);
+	const tags = typeof where === "string" ? [] : where.tags ?? [];
+	const kind = pick(PLACE.kinds);
+
+	const description = fillTemplate(pick(PLACE.descriptions), {
+		where: typeof where === "string" ? where : where.text,
+		verb: kind.verb,
+		status: pickText(kind.status, tags),
+		name: pick(kind.names),
+		detail: pick(kind.details),
 	});
 
-	const oldName = generateBuildingName("fantasy");
-	const oldRole = pick(PLACE_OLD_IDENTITY_ROLES);
-	const newName = generateBuildingName("fantasy");
-	const newRole = pick(PLACE_NEW_IDENTITY_ROLES);
-	const special = pick(PLACE_SPECIALS);
+	const oldRole = pick(PLACE.oldRoles);
+	const newRole = pickText(PLACE.newRoles, tags);
+	const special = pick(PLACE.specials);
 
-	const formerInhabitants = fillTemplate(pick(PLACE_STORY_TEMPLATES), {
-		inhabitants: oldName,
-		reason: pick(PLACE_REASONS),
-		remains: pick(PLACE_REMAINS),
+	const formerInhabitants = fillTemplate(pick(PLACE.stories), {
+		role: oldRole,
+		reason: pick(PLACE.reasons),
+		remains: pick(PLACE.remains),
 	});
 
-	const newInhabitants = fillTemplate(pick(PLACE_NEW_TEMPLATES), {
-		inhabitants: newName,
-		attitude: pick(PLACE_ATTITUDES),
+	const newInhabitants = fillTemplate(pick(PLACE.newcomers), {
+		role: newRole,
+		attitude: pick(PLACE.attitudes),
 		special,
 	});
 
-	const adventureHooks = fillTemplate(pick(PLACE_ADVENTURE_HOOKS), {
-		inhabitants: newName,
+	// The hook mentions the special for the second time: "the crystal", not "a crystal".
+	const adventureHooks = fillTemplate(pickText(PLACE.hooks, tags), {
 		role: newRole,
-		specials: special,
+		special: special.replace(/^an? /, "the "),
 	});
 
 	return {

@@ -48,8 +48,11 @@ A new result replaces the one shown. Save it to the list first if you want to ke
 
 Some parts depend on each other:
 
-- **Taverns and shops:** size and building match the wealth of the district in about 80 % of cases. The rest is meant to surprise.
-- **Factions:** trait, goal, ally and enemy suit the type in at least 70 % of cases.
+- **Characters:** hair, beard, skin, clothing, goal and trait suit age, lineage and build.
+- **Taverns and shops:** size and building match the wealth of the district in about 80 % of cases. The rest is meant to surprise. The
+  special item of a shop suits its type.
+- **Places:** condition, inhabitants and adventure hook suit the landscape.
+- **Factions:** trait, goal, ally and enemy suit the type.
 - **Dungeons:** old and new inhabitants are good, neutral or evil. The rooms, the guardian, the climax and the reward follow the new
   inhabitants.
 
@@ -62,7 +65,8 @@ You choose between **Fantasy**, **Sci-Fi** and **Cyberpunk**. The choice applies
 
 | Generator | What the genre changes |
 | --- | --- |
-| **NPC Forge**, **Tavern Builder**, **Shop Builder** | Only the name. The descriptions are always fantasy. |
+| **NPC Forge** | Names, clothing, hats and hairstyles. The rest is always fantasy. |
+| **Tavern Builder**, **Shop Builder** | Only the name. The descriptions are always fantasy. |
 | **Faction Builder** | Name, type, trait, goal, ally and enemy |
 
 ## Using results

@@ -2,55 +2,38 @@
 
 import { Genre, Npc } from "../types";
 import { generateNames } from "../data/npcNames";
-import {
-	NPC_AGES,
-	NPC_BEARDS,
-	NPC_BODY_TYPES,
-	NPC_CLOTHING,
-	NPC_COMPANIONS,
-	NPC_GOALS,
-	NPC_HAIR,
-	NPC_HAIRCOLORS,
-	NPC_HATS,
-	NPC_LINEAGES,
-	NPC_ORIGINS,
-	NPC_POSTURES,
-	NPC_RUMORS,
-	NPC_SECRETS,
-	NPC_SKINS,
-	NPC_TRAITS,
-	WeightedOption,
-} from "../data/npc";
-import { pick } from "../util/random";
+import { NPC, Option } from "../data/npc";
+import { pickFitting, pickText } from "../util/random";
 
-type OptionPool = ReadonlyArray<readonly [string, string]>;
-
-function pickOption(pool: OptionPool): WeightedOption {
-	const [value, description] = pick(pool);
-	return { value, description };
-}
-
-/** Roll a complete NPC for the given name genre. */
+/** Roll a complete NPC for the given genre. */
 export function generateNpc(genre: Genre): Npc {
-	const age = pickOption(NPC_AGES);
-	const lineage = pickOption(NPC_LINEAGES);
-	const origin = pickOption(NPC_ORIGINS);
-	const secrets = pickOption(NPC_SECRETS);
-	const rumors = pickOption(NPC_RUMORS);
-	const companions = pickOption(NPC_COMPANIONS);
-	const clothing = pickOption(NPC_CLOTHING);
-	const hats = pickOption(NPC_HATS);
-	const posture = pickOption(NPC_POSTURES);
-	const bodytype = pickOption(NPC_BODY_TYPES);
-	const hair = pickOption(NPC_HAIR);
-	const haircolor = pickOption(NPC_HAIRCOLORS);
-	const beard = pickOption(NPC_BEARDS);
-	const skin = pickOption(NPC_SKINS);
+	// Every choice adds its tags, so that later choices suit the earlier ones.
+	const tags: string[] = [genre];
+	const roll = (options: readonly Option[]): Option => {
+		const option = pickFitting(options, tags);
+		tags.push(...(option.tags ?? []));
+		return option;
+	};
+
+	const age = roll(NPC.ages);
+	const lineage = roll(NPC.lineages);
+	const origin = roll(NPC.origins);
+	const secrets = roll(NPC.secrets);
+	const rumors = roll(NPC.rumors);
+	const companions = roll(NPC.companions);
+	const clothing = roll(NPC.clothing);
+	const hats = roll(NPC.hats);
+	const posture = roll(NPC.postures);
+	const bodytype = roll(NPC.bodytypes);
+	const hair = roll(NPC.hairs);
+	const haircolor = roll(NPC.haircolors);
+	const beard = roll(NPC.beards);
+	const skin = roll(NPC.skins);
 
 	return {
 		name: generateNames(genre),
-		goal: pick(NPC_GOALS),
-		trait: pick(NPC_TRAITS),
+		goal: pickText(NPC.goals, tags),
+		trait: pickText(NPC.traits, tags),
 		age: age.value,
 		ageDescription: age.description,
 		lineage: lineage.value,

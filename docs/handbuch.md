@@ -51,8 +51,11 @@ Ein neues Ergebnis ersetzt das angezeigte. Willst du es behalten, lege es vorher
 
 Manche Teile hängen zusammen:
 
-- **Tavernen und Läden:** Größe und Gebäude passen in rund 80 % der Fälle zum Wohlstand des Viertels. Der Rest soll überraschen.
-- **Fraktionen:** Merkmal, Ziel, Verbündete und Feinde passen in mindestens 70 % der Fälle zur Art.
+- **Figuren:** Haar, Bart, Haut, Kleidung, Ziel und Merkmal passen zu Alter, Abstammung und Statur.
+- **Tavernen und Läden:** Größe und Gebäude passen in rund 80 % der Fälle zum Wohlstand des Viertels. Der Rest soll überraschen. Der
+  besondere Gegenstand eines Ladens passt zu dessen Art.
+- **Orte:** Zustand, Bewohner und Aufhänger passen zur Landschaft.
+- **Fraktionen:** Merkmal, Ziel, Verbündete und Feinde passen zur Art.
 - **Dungeons:** Alte und neue Bewohner sind gut, neutral oder böse. Räume, Wächter, Höhepunkt und Belohnung richten sich nach den neuen
   Bewohnern.
 
@@ -65,7 +68,8 @@ Zur Wahl stehen „Fantasy“, „Sci-Fi“ und „Cyberpunk“. Die Auswahl gil
 
 | Generator | Was das Genre ändert |
 | --- | --- |
-| „NPC Forge“, „Tavern Builder“, „Shop Builder“ | Nur den Namen. Die Beschreibungen sind immer Fantasy. |
+| „NPC Forge“ | Namen, Kleidung, Hüte und Frisuren. Der Rest ist immer Fantasy. |
+| „Tavern Builder“, „Shop Builder“ | Nur den Namen. Die Beschreibungen sind immer Fantasy. |
 | „Faction Builder“ | Name, Art, Merkmal, Ziel, Verbündete und Feinde |
 
 ## Ergebnisse verwenden

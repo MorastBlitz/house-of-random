@@ -107,11 +107,13 @@ const FANTASY_CITY_PARTS: readonly string[] = [
 
 function buildLastName(pool: LastNamePool, genre: Genre): string {
 	const adjective = pick(pool.adjectives);
-	const noun = pick(pool.nouns);
+	// Not the same word twice, as in "Stormstorm".
+	const noun = pick(pool.nouns.filter((word) => word !== adjective.toLowerCase()));
 	if (genre === "fantasy") {
 		const parts = FANTASY_CITY_PARTS;
-		const cityName = pick(parts) + pick(parts);
-		return `${adjective}${noun} of ${cityName.charAt(0).toUpperCase()}${cityName.slice(1)}`;
+		const start = pick(parts);
+		const cityName = start + pick(parts.filter((part) => part !== start)).toLowerCase();
+		return `${adjective}${noun} of ${cityName}`;
 	}
 	return `${adjective}${noun}`;
 }

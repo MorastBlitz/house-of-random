@@ -3,71 +3,42 @@
 import { Genre, Shop } from "../types";
 import { generateBuildingName } from "../data/names";
 import { getRandomLocationWithContext } from "../data/location";
-import {
-	SHOP_BUILDING_TYPES,
-	SHOP_BUILDING_TYPES_BY_TIER,
-	SHOP_EXTERIOR_TEMPLATES,
-	SHOP_INTERIOR_TEMPLATES,
-	SHOP_INSIDE_LIGHTING,
-	SHOP_ITEM_ADJECTIVES,
-	SHOP_ITEM_PROPERTIES,
-	SHOP_ITEM_TEMPLATES,
-	SHOP_ITEM_TYPES,
-	SHOP_SIZES_BY_TIER,
-	SHOP_TYPES,
-	SHOP_UNIQUE_BUILDING_FEATURES,
-	SHOP_UNIQUE_INTERIOR_FEATURES,
-} from "../data/shop";
-import { chance, fillTemplate, indefiniteArticle, pick, tidyText } from "../util/random";
+import { SHOP } from "../data/shop";
+import { chance, fillTemplate, pick, tidyText } from "../util/random";
 
 /** Roll a complete shop for the given name genre. */
 export function generateShop(genre: Genre): Shop {
-	const selectedShopType = pick(SHOP_TYPES);
+	const type = pick(SHOP.goods.flatMap((goods) => goods.types));
+	const goods = SHOP.goods.find((entry) => entry.types.includes(type)) ?? SHOP.goods[0];
 
 	const loc = getRandomLocationWithContext();
 
-	let size: string;
-	let buildingType: string;
-	if (!chance(0.2)) {
-		size = pick(SHOP_SIZES_BY_TIER[loc.tier]);
-		buildingType = pick(SHOP_BUILDING_TYPES_BY_TIER[loc.tier]);
-	} else {
-		// Wildcard: draw from all tiers for surprising combinations.
-		const allSizes = [
-			...SHOP_SIZES_BY_TIER.low,
-			...SHOP_SIZES_BY_TIER.mid,
-			...SHOP_SIZES_BY_TIER.high,
-		];
-		size = pick(allSizes);
-		buildingType = pick(SHOP_BUILDING_TYPES);
-	}
+	// Usually a building that matches the district, in one of five cases an unusual one.
+	const [size, building] = chance(0.8)
+		? [pick(SHOP.sizes[loc.tier]), pick(SHOP.buildings[loc.tier])]
+		: pick(SHOP.specials);
 
-	const buildingDescription = fillTemplate(pick(SHOP_EXTERIOR_TEMPLATES), {
-		building_type: buildingType,
-		unique_building_feature: pick(SHOP_UNIQUE_BUILDING_FEATURES),
+	const buildingDescription = fillTemplate(pick(SHOP.exteriors), {
+		size,
+		building,
+		feature: pick(SHOP.features),
 	});
 
-	const interiorDescription = fillTemplate(pick(SHOP_INTERIOR_TEMPLATES), {
-		inside_lighting: pick(SHOP_INSIDE_LIGHTING),
-		unique_interior_feature: pick(SHOP_UNIQUE_INTERIOR_FEATURES),
+	const interiorDescription = fillTemplate(pick(SHOP.insides), {
+		light: pick(SHOP.lights),
+		interior: pick(SHOP.interiors),
 	});
 
-	const adjective = pick(SHOP_ITEM_ADJECTIVES);
-	const itemType = pick(SHOP_ITEM_TYPES);
-	const property = pick(SHOP_ITEM_PROPERTIES);
-	const useAdjective = chance(0.5);
-	const composedItem = useAdjective
-		? `${indefiniteArticle(adjective)} ${adjective} ${itemType} that ${property}`
-		: `${indefiniteArticle(itemType)} ${itemType} that ${property}`;
-
-	const specialItem = fillTemplate(pick(SHOP_ITEM_TEMPLATES), {
-		unique_item: composedItem,
+	const adjective = chance(0.5) ? `${pick(goods.adjectives)} ` : "";
+	const property = pick(chance(0.7) ? goods.properties : SHOP.general);
+	const specialItem = fillTemplate(pick(SHOP.offers), {
+		item: `a ${adjective}${pick(goods.items)} that ${property}`,
 	});
 
 	return {
 		name: generateBuildingName(genre),
 		location: loc.text,
-		type: selectedShopType,
+		type,
 		size,
 		buildingDescription: tidyText(buildingDescription),
 		interiorDescription: tidyText(interiorDescription),

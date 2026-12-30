@@ -84,7 +84,7 @@ const SCIFI_SUFFIXES: readonly string[] = [
 	" Theta", " Omicron", " Helix", " Zenith", " Quasar", " Arc", " Infinity", " Horizon", " Nebular", " Overdrive",
 	" Singularity", " Expansion", " Genesis", " Aurora", " Nexus", " Supercluster", " Outbreak", " Terminal", " Hyperspace", " Mechanica",
 	" Ultima", " Magna", " Maxima", " Omega Prime", " Sigma-7", " Eridani", " Kepler-22", " Trappist", " Circadia", " Pandora",
-	"Sagittarius", " Aquarius", " Scorpius", " Galacticus", " Celestia", " Nova Prime", " Redux", " Mk-II", " Mk-III", " Mk-IV",
+	" Sagittarius", " Aquarius", " Scorpius", " Galacticus", " Celestia", " Nova Prime", " Redux", " Mk-II", " Mk-III", " Mk-IV",
 	" Mk-V", " Prototype", " Advanced", " Enhanced", " Modified", " Refit", " Retrofit", " Block-B", " Variant", " Revision",
 	" Type-F", " Type-S", " Type-X", " Class-A", " Class-M", " Series-Z", " Tactical", " Strategic", " Extended", " Expanded",
 	" Compact", " Lite", " Heavy", " Light", " Superheavy", " Dreadnought", " Carrier", " Cruiser", " Destroyer", " Frigate",
@@ -123,7 +123,7 @@ const CYBERPUNK_MIDDLES: readonly string[] = [
 const CYBERPUNK_SUFFIXES: readonly string[] = [
 	" Bar", " Lounge", " Spot", " Club", " Den", " Hub", " Terminal", " Sector", " Bunker", " Vault",
 	" District", " Syndicate", " Node", " Point", " Complex", " HQ", " Network", " Crypt", " Arcade", " Outpost",
-	"Haven", " Grid", " Nexus", " Cyberlab", " Command", " Chamber", " Overpass", " Hideout", " Spire", " Tower",
+	" Haven", " Grid", " Nexus", " Cyberlab", " Command", " Chamber", " Overpass", " Hideout", " Spire", " Tower",
 	" Warehouse", " Underground", " Dock", " Safehouse", " Exchange", " Workshop", " Dome", " Reactor", " Factory", " Observatory",
 	" Labyrinth", " Marketplace", " Arena", " Scrapyard", " Hangar", " Drive", " Alley", " Slums", " Megatower", " Ruins",
 	" Tunnels", " Elevation", " Substation", " Catwalk", " Bridge", " Skywalk", " Mezzanine", " Concourse", " Atrium", " Plaza",
@@ -144,17 +144,29 @@ function generateFantasyName(): string {
 		}
 		return `The ${n1} and the ${n2}`;
 	} else if (roll < 80) {
-		return `The ${pick(FANTASY_ADJECTIVES)} ${pick(FANTASY_NOUNS)}`;
+		const adjective = pick(FANTASY_ADJECTIVES);
+		return `The ${adjective} ${pick(FANTASY_NOUNS.filter((noun) => noun !== adjective))}`;
 	}
 	return `The ${pick(FANTASY_POSSESSORS)}'s ${pick(FANTASY_NOUNS)}`;
 }
 
+/** Combine one word of each list, without using a word twice ("Nexus Nexus"). */
+function combineName(prefixes: readonly string[], middles: readonly string[], suffixes: readonly string[]): string {
+	for (;;) {
+		const name = `${pick(prefixes)} ${pick(middles)}${pick(suffixes)}`;
+		const words = name.toLowerCase().split(" ");
+		if (new Set(words).size === words.length) {
+			return name;
+		}
+	}
+}
+
 function generateScifiName(): string {
-	return `${pick(SCIFI_PREFIXES)} ${pick(SCIFI_MIDDLES)}${pick(SCIFI_SUFFIXES)}`;
+	return combineName(SCIFI_PREFIXES, SCIFI_MIDDLES, SCIFI_SUFFIXES);
 }
 
 function generateCyberpunkName(): string {
-	return `${pick(CYBERPUNK_PREFIXES)} ${pick(CYBERPUNK_MIDDLES)}${pick(CYBERPUNK_SUFFIXES)}`;
+	return combineName(CYBERPUNK_PREFIXES, CYBERPUNK_MIDDLES, CYBERPUNK_SUFFIXES);
 }
 
 /** Get a random building/establishment name for a genre. */

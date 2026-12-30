@@ -39,13 +39,16 @@ In den Vault schreibt das Plugin an zwei Stellen: beim Einfügen in eine Notiz u
 
 Neue Einträge kommen in die Listen unter `src/data/`. Manche Listen hängen zusammen:
 
-- Ein neuer `areaType` in `location.ts` braucht auch eine Wohlstandsstufe in `AREA_TYPE_TIERS`; ohne sie gilt er als mittel.
-- In Vorlagen mit `%s` muss die Reihenfolge der `keys` zu den Platzhaltern passen.
-- Arten, Merkmale, Ziele, Verbündete und Feinde in `factions.ts` haben Themen in den Tabellen `*_THEMES`. Einträge ohne Thema passen zu
-  allem.
+- Listen mit `low`, `mid` und `high` richten sich nach dem Wohlstand des Viertels.
+- Vorlagen enthalten Platzhalter wie `{building}`. Ein neuer Eintrag muss in jeden Satz passen, der seinen Platzhalter verwendet.
+- Einträge können Bedingungen haben: `need` nennt Stichwörter, die gelten müssen, `not` solche, die nicht gelten dürfen, und `tags` die, die
+  der Eintrag selbst mitbringt. Beispiel: „Bald“ bringt `bald` mit, und die Haarfarben schließen `bald` aus.
+- Arten, Merkmale, Ziele, Verbündete und Feinde in `factions.ts` haben Themen in den Tabellen `*Themes`. Einträge ohne Thema passen zu
+  allem. Die Tabelle `not` schließt Widersprüche zusätzlich aus.
 
 Nimm nur Texte auf, die du selbst geschrieben hast oder die unter der MIT-Lizenz veröffentlicht werden dürfen. Ursprünglich stammen die Texte
-aus der [Webanwendung](https://netz-co.de/hor/), die getrennt gepflegt wird. Änderungen an den Listen übertragen sich nicht von selbst.
+aus der [Webanwendung](https://netz-co.de/hor/), die getrennt gepflegt wird. Dort stehen dieselben
+Listen unter `builder/data/` und `npcforge/data/`. Änderungen übertragen sich nicht von selbst.
 
 ## Release
 

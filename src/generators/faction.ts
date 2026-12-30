@@ -1,22 +1,8 @@
 /** Faction Builder generator. */
 
 import { Faction, Genre } from "../types";
-import { generateBuildingName } from "../data/names";
-import {
-	ALLY_THEMES,
-	ENEMY_THEMES,
-	EntryMap,
-	FACTION_ALLIES,
-	FACTION_ENEMIES,
-	FACTION_GOALS,
-	FACTION_TRAITS,
-	FACTION_TYPES,
-	GOAL_THEMES,
-	ThemeMap,
-	TRAIT_THEMES,
-	TYPE_THEMES,
-} from "../data/factions";
-import { pick } from "../util/random";
+import { EntryMap, FACTION, ThemeMap } from "../data/factions";
+import { fillTemplate, pick } from "../util/random";
 
 interface PickedEntry {
 	key: string;
@@ -24,48 +10,46 @@ interface PickedEntry {
 }
 
 /**
- * Pick a random entry, preferring theme-compatible ones.
- *
- * 70% of the time a compatible entry is chosen; otherwise the full pool is
- * used for variety. An entry whose theme entry is missing or `null` is
- * compatible with every theme.
+ * Pick a random entry that suits the theme and contradicts none of the tags.
+ * `exclude` lists names that are already taken, so that no faction is its own ally.
  */
-function pickThemed(pool: EntryMap, themeMap: ThemeMap, targetTheme: string): PickedEntry {
-	const compatible: EntryMap = {};
-	for (const key of Object.keys(pool)) {
-		const themes = themeMap[key];
-		if (themes === undefined || themes === null || themes.includes(targetTheme)) {
-			compatible[key] = pool[key];
-		}
-	}
-
-	const source = Object.keys(compatible).length > 0 && Math.random() < 0.7 ? compatible : pool;
-	const key = pick(Object.keys(source));
-	return { key, description: source[key] };
+function pickThemed(pool: EntryMap, themeMap: ThemeMap, theme: string, tags: readonly string[], exclude: readonly string[] = []): PickedEntry {
+	const possible = Object.keys(pool).filter(
+		(key) => !exclude.includes(key) && !(FACTION.not[key] ?? []).some((tag) => tags.includes(tag))
+	);
+	const suitable = possible.filter((key) => themeMap[key]?.includes(theme) ?? true);
+	const key = pick(suitable.length > 0 ? suitable : possible);
+	return { key, description: pool[key] };
 }
 
-/** Roll a complete faction for the given name genre. */
-export function generateFaction(genre: Genre): Faction {
-	const name = generateBuildingName(genre);
-
-	const typePool = FACTION_TYPES[genre];
-	const typeKey = pick(Object.keys(typePool));
-	const typeTheme = TYPE_THEMES[typeKey] ?? "general";
-
-	const trait = pickThemed(FACTION_TRAITS[genre], TRAIT_THEMES, typeTheme);
-	const goal = pickThemed(FACTION_GOALS[genre], GOAL_THEMES, typeTheme);
-	const ally = pickThemed(FACTION_ALLIES[genre], ALLY_THEMES, typeTheme);
-
-	let enemy = pickThemed(FACTION_ENEMIES[genre], ENEMY_THEMES, typeTheme);
-	let retries = 20;
-	while (enemy.key === ally.key && retries-- > 0) {
-		enemy = pickThemed(FACTION_ENEMIES[genre], ENEMY_THEMES, typeTheme);
+function generateFactionName(genre: Genre): string {
+	const lists = FACTION.names[genre];
+	const words: Record<string, string> = {};
+	for (const key of Object.keys(lists)) {
+		words[key] = pick(lists[key]);
 	}
+	if (words.symbol) {
+		words.symbol2 = pick(lists.symbol.filter((symbol) => symbol !== words.symbol));
+	}
+	return fillTemplate(words.templates, words);
+}
+
+/** Roll a complete faction for the given genre. */
+export function generateFaction(genre: Genre): Faction {
+	const type = pick(Object.keys(FACTION.types[genre]));
+	const theme = FACTION.typeThemes[type] ?? "general";
+	const typeTags = FACTION.typeTags[type] ?? [];
+
+	const trait = pickThemed(FACTION.traits[genre], FACTION.traitThemes, theme, typeTags);
+	const tags = [...typeTags, ...(FACTION.traitTags[trait.key] ?? [])];
+	const goal = pickThemed(FACTION.goals[genre], FACTION.goalThemes, theme, tags);
+	const ally = pickThemed(FACTION.allies[genre], FACTION.allyThemes, theme, tags, [type]);
+	const enemy = pickThemed(FACTION.enemies[genre], FACTION.enemyThemes, theme, tags, [type, ally.key]);
 
 	return {
-		name,
-		type: typeKey,
-		typeDescription: typePool[typeKey],
+		name: generateFactionName(genre),
+		type,
+		typeDescription: FACTION.types[genre][type],
 		trait: trait.key,
 		traitDescription: trait.description,
 		goal: goal.key,
